@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buat Informasi Data Pembeli — Ukuran & Warna</title>
+<style>
+  :root{
+    --bg-page:#f5f6f8;
+    --surface:#ffffff;
+    --surface-soft:#f8f9fb;
+    --border:#e4e6eb;
+    --border-strong:#c9cdd6;
+    --text-primary:#1a1d23;
+    --text-secondary:#5c6270;
+    --text-muted:#9297a3;
+    --accent:#0f8fa3;
+    --accent-dark:#0c7182;
+    --accent-bg:#e6f5f7;
+    --danger:#d84c3e;
+    --danger-bg:#fbebe9;
+    --radius:8px;
+    --radius-lg:12px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg-page);
+    color:var(--text-primary);
+    padding:24px;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    max-width:1180px;
+    margin:0 auto 16px;
+  }
+  .topbar-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:600;
+    font-size:16px;
+  }
+  .icon-btn{
+    width:32px;height:32px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--text-secondary);
+    cursor:pointer;
+    background:none;border:none;
+    font-size:18px;
+  }
+  .icon-btn:hover{background:var(--surface-soft);}
+  .grid{
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    gap:16px;
+    max-width:1180px;
+    margin:0 auto;
+    align-items:start;
+  }
+  @media (max-width:860px){
+    .grid{grid-template-columns:1fr;}
+  }
+  .panel{
+    background:var(--surface);
+    border:0.5px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:20px 22px;
+  }
+  label.field-label{
+    font-size:13px;
+    font-weight:600;
+    display:block;
+    margin-bottom:6px;
+  }
+  .hint{
+    font-size:12px;
+    color:var(--text-muted);
+    margin:4px 0 16px;
+  }
+  input[type="text"], select{
+    width:100%;
+    height:36px;
+    border:0.5px solid var(--border-strong);
+    border-radius:var(--radius);
+    padding:0 12px;
+    font-size:13px;
+    background:var(--surface);
+    color:var(--text-primary);
+    font-family:inherit;
+  }
+  input[type="text"]:focus, select:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-bg);
+  }
+  .info-box{
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+    background:var(--accent-bg);
+    border-radius:var(--radius);
+    padding:10px 12px;
+    margin-bottom:18px;
+  }
+  .info-box .txt{
+    font-size:12px;
+    color:var(--accent-dark);
+    line-height:1.5;
+  }
+  .info-box svg{flex-shrink:0;margin-top:1px;}
+
+  .section-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  .section-header span{font-size:13px;font-weight:600;}
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    height:30px;
+    padding:0 12px;
+    border-radius:var(--radius);
+    border:0.5px solid var(--border-strong);
+    background:var(--surface);
+    color:var(--text-primary);
+    font-size:12px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .btn:hover{background:var(--surface-soft);}
+  .btn.primary{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+  .btn.primary:hover{background:var(--accent-dark);}
+  .btn.block{width:100%;justify-content:center;height:34px;margin-top:6px;}
+  .btn.ghost-small{height:26px;padding:0 8px;font-size:11px;}
+
+  .size-card{
+    border:0.5px solid var(--border);
+    border-radius:var(--radius);
+    padding:12px 14px;
+    margin-bottom:10px;
+    background:var(--surface);
+  }
+  .size-card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .size-card-head .size-name{
+    font-size:14px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .grip{color:var(--text-muted);cursor:grab;}
+  .color-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 0;
+    border-top:0.5px solid var(--border);
+    font-size:13px;
+  }
+  .swatch-dot{
+    width:14px;height:14px;
+    border-radius:50%;
+    flex-shrink:0;
+  }
+  .color-name{flex:0 0 70px;}
+  .color-meta{
+    flex:1;
+    color:var(--text-muted);
+    font-size:12px;
+  }
+  .color-stock{
+    min-width:64px;
+    text-align:right;
+    font-weight:600;
+    font-size:12px;
+  }
+  .color-stock.zero{color:var(--danger);}
+  .remove-x{
+    color:var(--text-muted);
+    cursor:pointer;
+    font-size:14px;
+    width:18px;text-align:center;
+  }
+  .remove-x:hover{color:var(--danger);}
+
+  .toggle-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:16px;
+    padding-top:14px;
+    border-top:0.5px solid var(--border);
+  }
+  .toggle-row .title{font-size:13px;font-weight:600;}
+  .toggle-row .sub{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .switch{
+    position:relative;
+    width:38px;height:22px;
+    background:var(--border-strong);
+    border-radius:12px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .switch::after{
+    content:'';
+    position:absolute;
+    top:2px;left:2px;
+    width:18px;height:18px;
+    background:#fff;
+    border-radius:50%;
+    transition:transform .15s;
+  }
+  .switch.on{background:var(--accent);}
+  .switch.on::after{transform:translateX(16px);}
+
+  .preview-label{
+    font-size:12px;
+    color:var(--text-secondary);
+    margin-bottom:14px;
+  }
+  .req{color:var(--danger);}
+  .swatch-picker{
+    display:flex;
+    gap:8px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .swatch-btn{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 12px;
+    border-radius:var(--radius);
+    border:0.5px solid var(--border-strong);
+    background:var(--surface);
+    cursor:pointer;
+    font-size:12px;
+    font-family:inherit;
+    color:var(--text-primary);
+  }
+  .swatch-btn.active{
+    border:2px solid var(--accent);
+    padding:4px 11px;
+  }
+  .preview-card{
+    border:0.5px solid var(--accent);
+    border-radius:var(--radius-lg);
+    padding:14px 16px;
+  }
+  .preview-card .title{
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .preview-row{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:6px;
+    font-size:13px;
+  }
+  .preview-row .k{color:var(--text-secondary);}
+  .preview-row .v{font-weight:600;}
+  .preview-row .v.danger{color:var(--danger);}
+  .stock-warning{
+    margin-top:8px;
+    font-size:12px;
+    color:var(--danger);
+    background:var(--danger-bg);
+    padding:8px 10px;
+    border-radius:var(--radius);
+  }
+  .footnote{
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+    background:var(--surface-soft);
+    border-radius:var(--radius);
+    padding:10px 12px;
+    margin-top:14px;
+    font-size:12px;
+    color:var(--text-secondary);
+  }
+
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(20,22,26,0.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-box{
+    background:var(--surface);
+    border-radius:var(--radius-lg);
+    padding:20px 22px;
+    width:100%;
+    max-width:360px;
+  }
+  .modal-title{
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:14px;
+  }
+  .modal-field{margin-bottom:12px;}
+  .modal-field label{
+    font-size:12px;
+    font-weight:600;
+    display:block;
+    margin-bottom:5px;
+  }
+  .modal-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .modal-error{
+    font-size:12px;
+    color:var(--danger);
+    margin:-6px 0 10px;
+    display:none;
+  }
+  .modal-error.show{display:block;}
+  .modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:16px;
+  }
+  input[type="color"]{
+    width:100%;
+    height:36px;
+    border:0.5px solid var(--border-strong);
+    border-radius:var(--radius);
+    padding:2px;
+    background:var(--surface);
+    cursor:pointer;
+  }
+  input[type="number"]{
+    width:100%;
+    height:36px;
+    border:0.5px solid var(--border-strong);
+    border-radius:var(--radius);
+    padding:0 12px;
+    font-size:13px;
+    font-family:inherit;
+    color:var(--text-primary);
+  }
+  input[type="number"]:focus, input[type="color"]:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-bg);
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn">&#8592;</button>
+    Buat Informasi Data Pembeli
+  </div>
+  <button class="icon-btn">&#10005;</button>
+</div>
+
+<div class="grid">
+
+  <!-- LEFT: form -->
+  <div class="panel">
+    <label class="field-label">Field Name</label>
+    <input type="text" value="Ukuran &amp; Warna Jersey" readonly>
+    <div class="hint">Nama field akan digunakan sebagai identitas field (tidak ditampilkan ke form pembeli).</div>
+
+    <label class="field-label">Label (ditampilkan ke pembeli)</label>
+    <input type="text" value="Ukuran &amp; Warna Jersey" readonly>
+    <div class="hint" style="margin-bottom:16px;"></div>
+
+    <label class="field-label">Jenis Input</label>
+    <select disabled style="margin-bottom:16px;">
+      <option>Variant Selector</option>
+    </select>
+
+    <label class="field-label">Style Tampilan</label>
+    <select disabled style="margin-bottom:8px;">
+      <option>Variant Card bertingkat (Ukuran &gt; Warna)</option>
+    </select>
+
+    <div class="info-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span class="txt">Tiap ukuran punya daftar warna sendiri. Stok (Sisa) dihitung per kombinasi ukuran + warna, bukan per ukuran saja.</span>
+    </div>
+
+    <div class="section-header">
+      <span>Pilihan / Variant Ukuran</span>
+      <button class="btn" id="addSizeBtn">+ Tambah Ukuran</button>
+    </div>
+
+    <div id="sizeVariants"></div>
+
+    <div class="toggle-row">
+      <div>
+        <div class="title">Dapat Mengubah Data</div>
+        <div class="sub">Apakah pembeli dapat mengubah jawaban field ini setelah submit?</div>
+      </div>
+      <div class="switch" id="toggleSwitch"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: preview -->
+  <div class="panel">
+    <div class="preview-label">Preview (seperti akan dilihat pembeli)</div>
+
+    <label class="field-label">Ukuran &amp; Warna Jersey <span class="req">*</span></label>
+    <select id="sizeSelect" style="margin-bottom:16px;"></select>
+
+    <div id="previewArea"></div>
+
+    <div class="footnote">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>Preview menyesuaikan data yang diisi di sebelah kiri.</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal: Tambah Ukuran -->
+<div class="modal-overlay" id="sizeModal">
+  <div class="modal-box">
+    <div class="modal-title">Tambah Ukuran</div>
+
+    <div class="modal-field">
+      <label>Nama Ukuran</label>
+      <input type="text" id="sizeNameInput" placeholder="Contoh: 3XL">
+    </div>
+    <div class="modal-row">
+      <div class="modal-field">
+        <label>Chest Width (cm)</label>
+        <input type="number" id="sizeChestInput" placeholder="0">
+      </div>
+      <div class="modal-field">
+        <label>Body Length (cm)</label>
+        <input type="number" id="sizeBodyInput" placeholder="0">
+      </div>
+    </div>
+    <div class="modal-error" id="sizeModalError">Nama ukuran wajib diisi dan belum boleh dipakai.</div>
+
+    <div class="modal-actions">
+      <button class="btn" id="sizeModalCancel">Batal</button>
+      <button class="btn primary" id="sizeModalSave">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Tambah Warna -->
+<div class="modal-overlay" id="colorModal">
+  <div class="modal-box">
+    <div class="modal-title">Tambah Warna</div>
+
+    <div class="modal-field">
+      <label>Nama Warna</label>
+      <input type="text" id="colorNameInput" placeholder="Contoh: Kuning">
+    </div>
+    <div class="modal-row">
+      <div class="modal-field">
+        <label>Warna (swatch)</label>
+        <input type="color" id="colorHexInput" value="#1D9E75">
+      </div>
+      <div class="modal-field">
+        <label>Sisa Stok (pcs)</label>
+        <input type="number" id="colorStockInput" placeholder="0" min="0">
+      </div>
+    </div>
+    <div class="modal-error" id="colorModalError">Nama warna wajib diisi dan belum boleh dipakai untuk ukuran ini.</div>
+
+    <div class="modal-actions">
+      <button class="btn" id="colorModalCancel">Batal</button>
+      <button class="btn primary" id="colorModalSave">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let data = [
+  { size:'S', chest:46, body:68, colors:[
+    { name:'Hijau', hex:'#1D9E75', stock:60 },
+    { name:'Merah', hex:'#D85A30', stock:0 }
+  ]},
+  { size:'M', chest:50, body:70, colors:[
+    { name:'Hijau', hex:'#1D9E75', stock:300 },
+    { name:'Merah', hex:'#D85A30', stock:200 },
+    { name:'Biru', hex:'#378ADD', stock:90 }
+  ]},
+  { size:'L', chest:54, body:72, colors:[
+    { name:'Hijau', hex:'#1D9E75', stock:180 },
+    { name:'Merah', hex:'#D85A30', stock:120 }
+  ]},
+  { size:'XL', chest:58, body:74, colors:[
+    { name:'Hijau', hex:'#1D9E75', stock:50 },
+    { name:'Merah', hex:'#D85A30', stock:0 }
+  ]},
+  { size:'XXL', chest:62, body:76, colors:[
+    { name:'Hijau', hex:'#1D9E75', stock:20 }
+  ]}
+];
+
+let currentSize = 'M';
+let currentColorIdx = 0;
+
+function renderForm(){
+  const el = document.getElementById('sizeVariants');
+  el.innerHTML = '';
+  data.forEach((v, i) => {
+    const card = document.createElement('div');
+    card.className = 'size-card';
+
+    let colorRowsHtml = v.colors.map((c, ci) => `
+      <div class="color-row">
+        <span class="swatch-dot" style="background:${c.hex}"></span>
+        <span class="color-name">${c.name}</span>
+        <span class="color-meta">Chest ${v.chest}cm &middot; Body ${v.body}cm</span>
+        <span class="color-stock ${c.stock === 0 ? 'zero' : ''}">${c.stock} pcs</span>
+        <span class="remove-x" data-size="${i}" data-color="${ci}" title="Hapus warna">&times;</span>
+      </div>`).join('');
+
+    card.innerHTML = `
+      <div class="size-card-head">
+        <span class="size-name"><span class="grip">&#8942;&#8942;</span>Ukuran ${v.size}</span>
+        <button class="btn ghost-small add-color-btn" data-size="${i}">+ Warna</button>
+      </div>
+      ${colorRowsHtml}
+    `;
+    el.appendChild(card);
+  });
+
+  el.querySelectorAll('.remove-x').forEach(x => {
+    x.onclick = () => {
+      const si = parseInt(x.dataset.size);
+      const ci = parseInt(x.dataset.color);
+      data[si].colors.splice(ci, 1);
+      renderForm();
+      renderSizeSelect();
+      renderPreview();
+    };
+  });
+
+  el.querySelectorAll('.add-color-btn').forEach(btn => {
+    btn.onclick = () => openColorModal(parseInt(btn.dataset.size));
+  });
+}
+
+function renderSizeSelect(){
+  const sel = document.getElementById('sizeSelect');
+  const prevVal = sel.value;
+  sel.innerHTML = '';
+  data.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.size;
+    opt.textContent = 'Ukuran ' + v.size;
+    sel.appendChild(opt);
+  });
+  if (data.find(v => v.size === prevVal)) {
+    sel.value = prevVal;
+    currentSize = prevVal;
+  } else if (data.length) {
+    currentSize = data[0].size;
+    sel.value = currentSize;
+  }
+}
+
+function renderPreview(){
+  const sizeData = data.find(d => d.size === currentSize);
+  const area = document.getElementById('previewArea');
+  if (!sizeData || sizeData.colors.length === 0) {
+    area.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">Belum ada warna untuk ukuran ini.</div>';
+    return;
+  }
+  if (currentColorIdx >= sizeData.colors.length) currentColorIdx = 0;
+  const chosen = sizeData.colors[currentColorIdx];
+
+  const swatches = sizeData.colors.map((c, idx) => `
+    <button class="swatch-btn ${idx === currentColorIdx ? 'active' : ''}" data-idx="${idx}">
+      <span class="swatch-dot" style="background:${c.hex}"></span>${c.name}
+    </button>`).join('');
+
+  area.innerHTML = `
+    <div class="swatch-picker">${swatches}</div>
+    <div class="preview-card">
+      <div class="title">Ukuran ${sizeData.size} &middot; ${chosen.name}</div>
+      <div class="preview-row"><span class="k">Chest width</span><span class="v">${sizeData.chest} cm</span></div>
+      <div class="preview-row"><span class="k">Body length</span><span class="v">${sizeData.body} cm</span></div>
+      <div class="preview-row"><span class="k">Sisa</span><span class="v ${chosen.stock === 0 ? 'danger' : ''}">${chosen.stock} pcs</span></div>
+      ${chosen.stock === 0 ? '<div class="stock-warning">Kombinasi ini habis, pembeli tidak bisa checkout.</div>' : ''}
+    </div>
+  `;
+
+  area.querySelectorAll('.swatch-btn').forEach(btn => {
+    btn.onclick = () => {
+      currentColorIdx = parseInt(btn.dataset.idx);
+      renderPreview();
+    };
+  });
+}
+
+document.getElementById('sizeSelect').addEventListener('change', (e) => {
+  currentSize = e.target.value;
+  currentColorIdx = 0;
+  renderPreview();
+});
+
+document.getElementById('addSizeBtn').addEventListener('click', openSizeModal);
+
+// ---- Modal: Tambah Ukuran ----
+const sizeModal = document.getElementById('sizeModal');
+const sizeNameInput = document.getElementById('sizeNameInput');
+const sizeChestInput = document.getElementById('sizeChestInput');
+const sizeBodyInput = document.getElementById('sizeBodyInput');
+const sizeModalError = document.getElementById('sizeModalError');
+
+function openSizeModal(){
+  sizeNameInput.value = '';
+  sizeChestInput.value = '';
+  sizeBodyInput.value = '';
+  sizeModalError.classList.remove('show');
+  sizeModal.classList.add('open');
+  sizeNameInput.focus();
+}
+function closeSizeModal(){
+  sizeModal.classList.remove('open');
+}
+document.getElementById('sizeModalCancel').addEventListener('click', closeSizeModal);
+sizeModal.addEventListener('click', (e) => { if (e.target === sizeModal) closeSizeModal(); });
+
+document.getElementById('sizeModalSave').addEventListener('click', () => {
+  const name = sizeNameInput.value.trim();
+  const exists = data.some(d => d.size.toLowerCase() === name.toLowerCase());
+  if (!name || exists) {
+    sizeModalError.classList.add('show');
+    return;
+  }
+  data.push({
+    size: name,
+    chest: parseFloat(sizeChestInput.value) || 0,
+    body: parseFloat(sizeBodyInput.value) || 0,
+    colors: []
+  });
+  closeSizeModal();
+  renderForm();
+  renderSizeSelect();
+  renderPreview();
+});
+
+// ---- Modal: Tambah Warna ----
+const colorModal = document.getElementById('colorModal');
+const colorNameInput = document.getElementById('colorNameInput');
+const colorHexInput = document.getElementById('colorHexInput');
+const colorStockInput = document.getElementById('colorStockInput');
+const colorModalError = document.getElementById('colorModalError');
+let colorModalSizeIdx = null;
+
+function openColorModal(sizeIdx){
+  colorModalSizeIdx = sizeIdx;
+  colorNameInput.value = '';
+  colorHexInput.value = '#1D9E75';
+  colorStockInput.value = '';
+  colorModalError.classList.remove('show');
+  colorModal.classList.add('open');
+  colorNameInput.focus();
+}
+function closeColorModal(){
+  colorModal.classList.remove('open');
+}
+document.getElementById('colorModalCancel').addEventListener('click', closeColorModal);
+colorModal.addEventListener('click', (e) => { if (e.target === colorModal) closeColorModal(); });
+
+document.getElementById('colorModalSave').addEventListener('click', () => {
+  const name = colorNameInput.value.trim();
+  const sizeEntry = data[colorModalSizeIdx];
+  const exists = sizeEntry.colors.some(c => c.name.toLowerCase() === name.toLowerCase());
+  if (!name || exists) {
+    colorModalError.classList.add('show');
+    return;
+  }
+  sizeEntry.colors.push({
+    name,
+    hex: colorHexInput.value,
+    stock: parseInt(colorStockInput.value) || 0
+  });
+  closeColorModal();
+  renderForm();
+  renderSizeSelect();
+  renderPreview();
+});
+
+let toggleOn = false;
+document.getElementById('toggleSwitch').addEventListener('click', (e) => {
+  toggleOn = !toggleOn;
+  e.target.classList.toggle('on', toggleOn);
+});
+
+renderForm();
+renderSizeSelect();
+renderPreview();
+</script>
+
+</body>
+</html>
